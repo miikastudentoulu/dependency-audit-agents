@@ -14,6 +14,8 @@ def result(state: dict, project: str, models: dict, stats: dict, accepted: bool)
         packages[name] = {
             "current_version": state["pins"][name],
             **decision,
+            "code_changes": "\n".join(f"{c['place']}: {c['new_code'] or 'remove'}" for c in decision["code_changes"]) or "none",
+            "changes": decision["code_changes"],
             "vulnerabilities_now": len(before),
             "vulnerabilities_after": len(after),
             "advisories": [a["id"] for a in before],
@@ -21,6 +23,7 @@ def result(state: dict, project: str, models: dict, stats: dict, accepted: bool)
     return {
         "project": project,
         "python": state["python"],
+        "system": "team" if state["reviewer"] else "single",
         "models": models,
         "approved_by_reviewer": bool(state.get("approved")),
         "reviews": state.get("reviews", 0),
@@ -44,12 +47,16 @@ def plan_table(data: dict) -> str:
 
 
 def markdown(data: dict) -> str:
-    review = "approved by the reviewer" if data["approved_by_reviewer"] else "NOT approved by the reviewer"
+    if data["system"] == "single":
+        review = "made by a single agent without a reviewer"
+    else:
+        result = "approved" if data["approved_by_reviewer"] else "NOT approved"
+        review = f"{result} by the reviewer after {data['reviews']} review(s)"
     user = "accepted by the user" if data["accepted_by_user"] else "waiting for the user"
     lines = [
         f"# Dependency audit of {Path(data['project']).name}",
         "",
-        f"Status: {review} after {data['reviews']} review(s), {user}.",
+        f"Status: {review}, {user}.",
         "",
         data["summary"],
         "",
@@ -61,11 +68,16 @@ def markdown(data: dict) -> str:
         change = f"{item['vulnerabilities_now']} -> {item['vulnerabilities_after']}"
         lines.append(f"| {name} | {item['current_version']} | {item['action']} | {new} | {change} |")
     for name, item in data["packages"].items():
-        lines += ["", f"## {name}", "", item["reason"], "", f"Code changes: {item['code_changes']}"]
+        lines += ["", f"## {name}", "", item["reason"], ""]
+        lines.append("Code changes:" if item["changes"] else "Code changes: none")
+        for change in item["changes"]:
+            old = [f"- {line}" for line in change["old_code"].splitlines()]
+            new = [f"+ {line}" for line in change["new_code"].splitlines()]
+            lines += ["", change["place"], "", "```diff", *old, *new, "```"]
         if item["advisories"]:
             shown, rest = item["advisories"][:5], len(item["advisories"]) - 5
             lines += ["", f"Advisories: {', '.join(shown)}" + (f" and {rest} more" if rest > 0 else "")]
-    if not data["approved_by_reviewer"]:
+    if data["system"] == "team" and not data["approved_by_reviewer"]:
         lines += ["", "## Open problems from the review", "", data["review_notes"]]
     if data["not_audited"]:
         lines += ["", f"Not audited because the version is not pinned: {', '.join(data['not_audited'])}"]

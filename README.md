@@ -34,6 +34,7 @@ Options of `audit.py`:
 - `--project FOLDER` audits another project that has a requirements.txt with versions pinned with ==
 - `--out FOLDER` changes the result folder
 - `--yes` accepts an approved plan without asking
+- `--single` uses one agent instead of the team, only for comparison
 
 ## Results
 
@@ -44,7 +45,16 @@ The results are saved in the `output` folder:
 - `result.json` has the decisions and run statistics
 - `trace.jsonl` has every message and tool call of the agents
 
-The audited project is never changed and no packages are installed.
+The audited project is never changed. Package source is read from PyPI but nothing is installed or run.
+
+## Benchmark
+
+```bash
+python benchmark.py
+python evaluate.py runs/*
+```
+
+`benchmark.py` runs the team and a single agent five times on both sample projects and compares them. It takes over an hour and continues from where it stopped when it is started again. The results are in the `runs` folder. The folders called first_version are from the version before the agents could read the package source.
 
 ## AI use
 

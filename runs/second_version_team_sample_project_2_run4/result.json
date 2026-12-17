@@ -1,0 +1,176 @@
+{
+  "project": "sample_project_2",
+  "python": "3.12",
+  "system": "team",
+  "models": {
+    "main": "jwwqblcgkizlhxjjbkcp",
+    "reviewer": "Qwen3.8-27B"
+  },
+  "approved_by_reviewer": true,
+  "reviews": 1,
+  "review_notes": "none",
+  "accepted_by_user": true,
+  "summary": "The audit identified critical vulnerabilities in Django, urllib3, and PyJWT, necessitating upgrades to versions 5.2.20, 2.8.0, and 2.15.0 respectively. Code replacements for deprecated functions (e.g., gettext_lazy and re_path in Django) and API changes (e.g., allowed_methods in urllib3 and required algorithms in PyJWT) were identified. Colorama was removed as it is unused, and tzlocal was kept. All changes were reviewed and approved for safety.",
+  "not_audited": [],
+  "packages": {
+    "django": {
+      "current_version": "3.2.0",
+      "action": "upgrade",
+      "target_version": "5.2.20",
+      "reason": "CVE-2021-35042 allows SQL injection. Version 5.2.20 is the lowest safe version provided.",
+      "code_changes": "forms.py:2: from django.utils.translation import gettext_lazy as _\nurls.py:1: from django.urls import re_path\nurls.py:13: urlpatterns = [re_path(r\"^status/$\", status)]",
+      "changes": [
+        {
+          "place": "forms.py:2",
+          "old_code": "from django.utils.translation import ugettext_lazy as _",
+          "new_code": "from django.utils.translation import gettext_lazy as _"
+        },
+        {
+          "place": "urls.py:1",
+          "old_code": "from django.conf.urls import url",
+          "new_code": "from django.urls import re_path"
+        },
+        {
+          "place": "urls.py:13",
+          "old_code": "urlpatterns = [url(r\"^status/$\", status)]",
+          "new_code": "urlpatterns = [re_path(r\"^status/$\", status)]"
+        }
+      ],
+      "vulnerabilities_now": 38,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2021-32052",
+        "CVE-2021-33203",
+        "CVE-2021-35042",
+        "CVE-2021-31542",
+        "CVE-2021-45116",
+        "CVE-2021-44420",
+        "CVE-2021-33571",
+        "CVE-2021-45452",
+        "CVE-2021-45115",
+        "CVE-2022-23833",
+        "CVE-2022-22818",
+        "CVE-2022-28346",
+        "CVE-2022-28347",
+        "CVE-2022-34265",
+        "CVE-2022-36359",
+        "CVE-2022-41323",
+        "CVE-2023-23969",
+        "CVE-2023-24580",
+        "CVE-2023-31047",
+        "CVE-2023-36053",
+        "CVE-2023-46695",
+        "CVE-2023-41164",
+        "CVE-2023-43665",
+        "CVE-2024-24680",
+        "CVE-2024-27351",
+        "CVE-2024-45231",
+        "CVE-2025-48432",
+        "CVE-2025-57833",
+        "CVE-2025-64458",
+        "CVE-2025-64459",
+        "CVE-2026-15830",
+        "CVE-2026-15307",
+        "CVE-2026-48587",
+        "CVE-2026-6873",
+        "CVE-2026-8404",
+        "CVE-2026-48588",
+        "CVE-2026-53877",
+        "CVE-2026-53878"
+      ]
+    },
+    "urllib3": {
+      "current_version": "1.26.5",
+      "action": "upgrade",
+      "target_version": "2.8.0",
+      "reason": "CVE-2024-37891 allows leakage of Proxy-Authorization headers. Version 2.8.0 is the lowest safe version provided.",
+      "code_changes": "links.py:4: RETRIES = Retry(total=3, backoff_factor=0.5, allowed_methods=[\"GET\", \"HEAD\"])",
+      "changes": [
+        {
+          "place": "links.py:4",
+          "old_code": "RETRIES = Retry(total=3, backoff_factor=0.5, method_whitelist=[\"GET\", \"HEAD\"])",
+          "new_code": "RETRIES = Retry(total=3, backoff_factor=0.5, allowed_methods=[\"GET\", \"HEAD\"])"
+        }
+      ],
+      "vulnerabilities_now": 10,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2024-37891",
+        "CVE-2023-43804",
+        "CVE-2023-45803",
+        "CVE-2025-50181",
+        "CVE-2025-66418",
+        "CVE-2025-66471",
+        "CVE-2026-21441",
+        "CVE-2026-44431",
+        "CVE-2026-97687",
+        "CVE-2026-97689"
+      ]
+    },
+    "pyjwt": {
+      "current_version": "1.7.1",
+      "action": "upgrade",
+      "target_version": "2.15.0",
+      "reason": "CVE-2022-29217 allows algorithm confusion. Version 2.15.0 is the lowest safe version provided.",
+      "code_changes": "tokens.py:10: return jwt.encode({\"user\": user, \"exp\": expires}, os.environ[\"TOKEN_KEY\"], algorithm=\"HS256\")\ntokens.py:14: return jwt.decode(token, os.environ[\"TOKEN_KEY\"], algorithms=[\"HS256\"])[\"user\"]",
+      "changes": [
+        {
+          "place": "tokens.py:10",
+          "old_code": "return jwt.encode({\"user\": user, \"exp\": expires}, os.environ[\"TOKEN_KEY\"], algorithm=\"HS256\").decode(\"utf-8\")",
+          "new_code": "return jwt.encode({\"user\": user, \"exp\": expires}, os.environ[\"TOKEN_KEY\"], algorithm=\"HS256\")"
+        },
+        {
+          "place": "tokens.py:14",
+          "old_code": "return jwt.decode(token, os.environ[\"TOKEN_KEY\"])[\"user\"]",
+          "new_code": "return jwt.decode(token, os.environ[\"TOKEN_KEY\"], algorithms=[\"HS256\"])[\"user\"]"
+        }
+      ],
+      "vulnerabilities_now": 12,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2022-29217",
+        "CVE-2026-32597",
+        "CVE-2025-45768",
+        "CVE-2026-48526",
+        "CVE-2026-48522",
+        "CVE-2026-48524",
+        "CVE-2026-101917",
+        "CVE-2026-102269",
+        "CVE-2026-102267",
+        "CVE-2026-102268",
+        "CVE-2026-102270",
+        "GHSA-pxh4-856f-4h89"
+      ]
+    },
+    "tzlocal": {
+      "current_version": "5.2",
+      "action": "keep",
+      "target_version": "5.2",
+      "reason": "No known vulnerabilities and no clear benefit to upgrading.",
+      "code_changes": "none",
+      "changes": [],
+      "vulnerabilities_now": 0,
+      "vulnerabilities_after": 0,
+      "advisories": []
+    },
+    "colorama": {
+      "current_version": "0.4.6",
+      "action": "remove",
+      "target_version": "",
+      "reason": "The package is not used anywhere in the project code.",
+      "code_changes": "none",
+      "changes": [],
+      "vulnerabilities_now": 0,
+      "vulnerabilities_after": 0,
+      "advisories": []
+    }
+  },
+  "stats": {
+    "seconds": 273,
+    "model_calls": 42,
+    "tool_calls": 87,
+    "tool_errors": 6,
+    "tokens_in": 125594,
+    "tokens_out": 4850
+  }
+}

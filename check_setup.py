@@ -5,6 +5,7 @@ import litellm
 from dotenv import load_dotenv
 
 from audit_team.pypi import package_info
+from audit_team.source import package_source
 
 litellm.suppress_debug_info = True
 
@@ -57,7 +58,8 @@ def main():
     missing = [name for name in ("API_BASE", "API_KEY", "MODEL", "REVIEWER_MODEL") if not os.getenv(name)]
     if missing:
         raise SystemExit(f"Fill in {', '.join(missing)} in the .env file")
-    print(f"PyPI: OK, newest flask is {package_info('flask')['info']['version']}")
+    newest = package_info("flask")["info"]["version"]
+    print(f"PyPI: OK, read the source of flask {newest} with {len(package_source('flask', newest).trees)} modules")
     team, reviewer = check_model("MODEL"), check_model("REVIEWER_MODEL")
     if team and not reviewer:
         print("Set REVIEWER_MODEL to the same value as MODEL in .env and try again.")

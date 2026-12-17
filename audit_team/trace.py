@@ -40,7 +40,8 @@ class Trace:
                 self._write(event.author, "result", answer.name, answer.response)
                 if error:
                     self.stats["tool_errors"] += 1
-                    print(f"{event.author:>17} <- {answer.name} refused: {preview(error)}", flush=True)
+                    details = preview(answer.response.get("problems") or "", 200)
+                    print(f"{event.author:>17} <- {answer.name} refused: {preview(error)} {details}".rstrip(), flush=True)
             elif part.text and part.text.strip() and not part.thought:
                 self._write(event.author, "text", "", part.text)
                 print(f"{event.author:>17} says: {preview(part.text, 400)}", flush=True)

@@ -16,14 +16,14 @@ from google.genai import types
 from openai import APIError
 
 from audit_team import report
-from audit_team.agents import build_team
+from audit_team.agents import build_single_agent, build_team
 from audit_team.project import python_version, read_pins, updated_requirements
 from audit_team.tools import current_plan
 from audit_team.trace import Trace
 
 APP = "dependency_audit"
 USER = "developer"
-MAX_MODEL_CALLS = 120
+MAX_MODEL_CALLS = 80
 MAX_REMINDERS = 2
 
 
@@ -31,6 +31,7 @@ def arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Audit the pinned packages of a Python project with a team of agents")
     parser.add_argument("--project", type=Path, default=Path("sample_project"), help="folder with requirements.txt")
     parser.add_argument("--out", type=Path, default=Path("output"), help="folder for the results")
+    parser.add_argument("--single", action="store_true", help="use one agent without a reviewer, only for comparison")
     parser.add_argument("--yes", action="store_true", help="accept the plan without asking")
     args = parser.parse_args()
     if not (args.project / "requirements.txt").is_file():
@@ -46,13 +47,13 @@ def ask_developer() -> str:
 
 
 class Audit:
-    def __init__(self, project: Path, out: Path):
-        self.project, self.out = project, out
+    def __init__(self, project: Path, out: Path, single: bool):
+        self.project, self.out, self.single = project, out, single
         self.out.mkdir(parents=True, exist_ok=True)
         (self.out / "requirements.new.txt").unlink(missing_ok=True)
         self.trace = Trace(self.out / "trace.jsonl")
-        self.runner = InMemoryRunner(agent=build_team(), app_name=APP)
-        self.models = {"team": os.environ["MODEL"], "reviewer": os.environ["REVIEWER_MODEL"]}
+        self.runner = InMemoryRunner(agent=build_single_agent() if single else build_team(), app_name=APP)
+        self.models = {"main": os.environ["MODEL"], "reviewer": None if single else os.environ["REVIEWER_MODEL"]}
         self.seconds = 0.0
         self.session_id = ""
 
@@ -65,6 +66,7 @@ class Audit:
             "python": python_version(self.project),
             "pins": pins,
             "skipped": skipped,
+            "reviewer": not self.single,
         }
         session = await self.runner.session_service.create_session(app_name=APP, user_id=USER, state=state)
         self.session_id = session.id
@@ -106,16 +108,17 @@ class Audit:
 
 async def main():
     args = arguments()
-    audit = Audit(args.project, args.out)
+    audit = Audit(args.project, args.out, args.single)
     await audit.start()
     await audit.work("Audit the pinned packages of this project and make an upgrade plan.")
     while True:
         data = await audit.result(accepted=False)
         print(f"\n{data['summary']}\n\n{report.plan_table(data)}\n")
-        if not data["approved_by_reviewer"]:
+        checked = data["approved_by_reviewer"] or args.single
+        if not checked:
             print(f"The reviewer did not approve this plan: {data['review_notes']}\n")
         if args.yes:
-            answer = "" if data["approved_by_reviewer"] else "q"
+            answer = "" if checked else "q"
         else:
             answer = ask_developer()
         if answer.lower() == "q":
@@ -130,7 +133,7 @@ async def main():
             break
         await audit.work(
             f"The developer read the plan and wants a change: {answer}\n"
-            "Update the decisions, ask the reviewer again and save the report again. "
+            "Update the decisions, check the plan again like before and save the report again. "
             "If a tool refuses the change, keep the safe version and explain why in the summary."
         )
     audit.trace.close()

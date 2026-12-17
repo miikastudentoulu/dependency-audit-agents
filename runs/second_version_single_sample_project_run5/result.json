@@ -1,0 +1,271 @@
+{
+  "project": "sample_project",
+  "python": "3.12",
+  "system": "single",
+  "models": {
+    "main": "jwwqblcgkizlhxjjbkcp",
+    "reviewer": null
+  },
+  "approved_by_reviewer": false,
+  "reviews": 0,
+  "review_notes": "The reviewer gave no result.",
+  "accepted_by_user": true,
+  "summary": "The project's dependencies were audited, and several critical vulnerabilities were found. Upgrades are required for Flask, Werkzeug, Jinja2, PyYAML, Pillow, Requests, and Markdown to mitigate risks including remote code execution and sensitive data leakage. Code changes were made to adapt to breaking API changes in Flask (JSON provider), Jinja2 (Markup and context filters), PyYAML (safe loading), and Pillow (resampling constants). All upgrades were set to the lowest safe version available.",
+  "not_audited": [],
+  "packages": {
+    "flask": {
+      "current_version": "2.2.2",
+      "action": "upgrade",
+      "target_version": "3.1.3",
+      "reason": "Vulnerabilities CVE-2023-30861 and CVE-2026-27205 allow caching of sensitive data. Version 3.1.3 is the lowest safe version.",
+      "code_changes": "app.py:4: from flask.json.provider import DefaultJSONProvider\napp.py:21: class RecipeProvider(DefaultJSONProvider):\napp.py:22: def default(self, obj):\napp.py:23: if isinstance(obj, date):\napp.py:24: return obj.isoformat()\napp.py:25: return super().default(obj)\napp.py:29: app.json_provider_class = RecipeProvider",
+      "changes": [
+        {
+          "place": "app.py:4",
+          "old_code": "from flask.json import JSONEncoder",
+          "new_code": "from flask.json.provider import DefaultJSONProvider"
+        },
+        {
+          "place": "app.py:21",
+          "old_code": "class RecipeEncoder(JSONEncoder):",
+          "new_code": "class RecipeProvider(DefaultJSONProvider):"
+        },
+        {
+          "place": "app.py:22",
+          "old_code": "def default(self, value):",
+          "new_code": "def default(self, obj):"
+        },
+        {
+          "place": "app.py:23",
+          "old_code": "if isinstance(value, date):",
+          "new_code": "if isinstance(obj, date):"
+        },
+        {
+          "place": "app.py:24",
+          "old_code": "return value.isoformat()",
+          "new_code": "return obj.isoformat()"
+        },
+        {
+          "place": "app.py:25",
+          "old_code": "return super().default(value)",
+          "new_code": "return super().default(obj)"
+        },
+        {
+          "place": "app.py:29",
+          "old_code": "app.json_encoder = RecipeEncoder",
+          "new_code": "app.json_provider_class = RecipeProvider"
+        }
+      ],
+      "vulnerabilities_now": 2,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2023-30861",
+        "CVE-2026-27205"
+      ]
+    },
+    "werkzeug": {
+      "current_version": "2.2.2",
+      "action": "upgrade",
+      "target_version": "3.1.9",
+      "reason": "Numerous vulnerabilities including RCE in debugger (CVE-2024-34069) and DoS. Version 3.1.9 is the lowest safe version.",
+      "code_changes": "none",
+      "changes": [],
+      "vulnerabilities_now": 10,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2023-23934",
+        "CVE-2023-25577",
+        "CVE-2023-46136",
+        "CVE-2024-34069",
+        "CVE-2024-49766",
+        "CVE-2024-49767",
+        "CVE-2025-66221",
+        "CVE-2026-21860",
+        "CVE-2026-27199",
+        "CVE-2026-102598"
+      ]
+    },
+    "jinja2": {
+      "current_version": "3.0.3",
+      "action": "upgrade",
+      "target_version": "3.1.6",
+      "reason": "Vulnerabilities CVE-2024-56326 and others allow arbitrary code execution in sandboxed environments. Version 3.1.6 is the lowest safe version.",
+      "code_changes": "filters.py:2: from markupsafe import Markup\nfilters.py:2: from jinja2 import pass_context\nfilters.py:9: @pass_context",
+      "changes": [
+        {
+          "place": "filters.py:2",
+          "old_code": "from jinja2 import Markup, contextfilter",
+          "new_code": "from markupsafe import Markup"
+        },
+        {
+          "place": "filters.py:2",
+          "old_code": "from jinja2 import Markup, contextfilter",
+          "new_code": "from jinja2 import pass_context"
+        },
+        {
+          "place": "filters.py:9",
+          "old_code": "@contextfilter",
+          "new_code": "@pass_context"
+        }
+      ],
+      "vulnerabilities_now": 5,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2024-22195",
+        "CVE-2024-34064",
+        "CVE-2024-56326",
+        "CVE-2024-56201",
+        "CVE-2025-27516"
+      ]
+    },
+    "pyyaml": {
+      "current_version": "5.3.1",
+      "action": "upgrade",
+      "target_version": "6.0.1",
+      "reason": "CVE-2020-14343 allows arbitrary code execution when processing untrusted YAML. Version 6.0.1 is the lowest safe version.",
+      "code_changes": "recipes.py:14: recipe = yaml.load(file, Loader=yaml.SafeLoader)",
+      "changes": [
+        {
+          "place": "recipes.py:14",
+          "old_code": "recipe = yaml.load(file)",
+          "new_code": "recipe = yaml.load(file, Loader=yaml.SafeLoader)"
+        }
+      ],
+      "vulnerabilities_now": 1,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2020-14343"
+      ]
+    },
+    "pillow": {
+      "current_version": "9.3.0",
+      "action": "upgrade",
+      "target_version": "13.0.0",
+      "reason": "Many vulnerabilities including RCE (CVE-2023-50447) and heap buffer overflows. Version 13.0.0 is the lowest safe version.",
+      "code_changes": "images.py:12: image.convert(\"RGB\").resize((320, 240), Image.Resampling.LANCZOS).save(target)",
+      "changes": [
+        {
+          "place": "images.py:12",
+          "old_code": "image.convert(\"RGB\").resize((320, 240), Image.ANTIALIAS).save(target)",
+          "new_code": "image.convert(\"RGB\").resize((320, 240), Image.Resampling.LANCZOS).save(target)"
+        }
+      ],
+      "vulnerabilities_now": 53,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2023-50447",
+        "PYSEC-2023-175",
+        "CVE-2023-4863",
+        "CVE-2023-44271",
+        "CVE-2024-28219",
+        "CVE-2026-42308",
+        "CVE-2026-42310",
+        "CVE-2026-54059",
+        "CVE-2026-55379",
+        "CVE-2026-55798",
+        "CVE-2026-55380",
+        "CVE-2026-54060",
+        "CVE-2026-59205",
+        "CVE-2026-59199",
+        "CVE-2026-54058",
+        "CVE-2026-59197",
+        "CVE-2026-59198",
+        "CVE-2026-59200",
+        "CVE-2026-59204",
+        "CVE-2026-112895",
+        "CVE-2026-112400",
+        "CVE-2026-112397",
+        "CVE-2026-112896",
+        "CVE-2026-112897",
+        "CVE-2026-112395",
+        "CVE-2026-112404",
+        "CVE-2026-112899",
+        "CVE-2026-112402",
+        "CVE-2026-112900",
+        "CVE-2026-112392",
+        "CVE-2026-112891",
+        "CVE-2026-112390",
+        "CVE-2026-112401",
+        "CVE-2026-112901",
+        "CVE-2026-112391",
+        "CVE-2026-112894",
+        "CVE-2026-112406",
+        "CVE-2026-112399",
+        "CVE-2026-112892",
+        "CVE-2026-112393",
+        "CVE-2026-96638",
+        "CVE-2026-96641",
+        "CVE-2026-96640",
+        "CVE-2026-96642",
+        "CVE-2026-96637",
+        "CVE-2026-96644",
+        "CVE-2026-96636",
+        "CVE-2026-112398",
+        "CVE-2026-112394",
+        "CVE-2026-112403",
+        "CVE-2026-112902",
+        "CVE-2026-128067",
+        "CVE-2026-128066"
+      ]
+    },
+    "requests": {
+      "current_version": "2.28.1",
+      "action": "upgrade",
+      "target_version": "2.33.0",
+      "reason": "Vulnerabilities CVE-2023-32681 and others allow credential leakage. Version 2.33.0 is the lowest safe version.",
+      "code_changes": "none",
+      "changes": [],
+      "vulnerabilities_now": 4,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2023-32681",
+        "CVE-2024-35195",
+        "CVE-2024-47081",
+        "CVE-2026-25645"
+      ]
+    },
+    "markdown": {
+      "current_version": "3.4.1",
+      "action": "upgrade",
+      "target_version": "3.8.1",
+      "reason": "CVE-2025-69534 can cause a denial of service through unhandled AssertionErrors. Version 3.8.1 is the lowest safe version.",
+      "code_changes": "none",
+      "changes": [],
+      "vulnerabilities_now": 1,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2025-69534"
+      ]
+    },
+    "python-dateutil": {
+      "current_version": "2.9.0.post0",
+      "action": "keep",
+      "target_version": "2.9.0.post0",
+      "reason": "No known vulnerabilities and no clear benefit to upgrade.",
+      "code_changes": "none",
+      "changes": [],
+      "vulnerabilities_now": 0,
+      "vulnerabilities_after": 0,
+      "advisories": []
+    },
+    "tabulate": {
+      "current_version": "0.9.0",
+      "action": "keep",
+      "target_version": "0.9.0",
+      "reason": "No known vulnerabilities and no clear benefit to upgrade.",
+      "code_changes": "none",
+      "changes": [],
+      "vulnerabilities_now": 0,
+      "vulnerabilities_after": 0,
+      "advisories": []
+    }
+  },
+  "stats": {
+    "seconds": 205,
+    "model_calls": 11,
+    "tool_calls": 35,
+    "tool_errors": 2,
+    "tokens_in": 100126,
+    "tokens_out": 1860
+  }
+}
