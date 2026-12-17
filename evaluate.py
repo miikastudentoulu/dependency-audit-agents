@@ -12,7 +12,6 @@ from audit_team.project import read_pins
 ROOT = Path(__file__).parent
 MAX_MODEL_CALLS = 60
 MAX_MINUTES = 15
-BREAKING_TARGET = 0.8
 
 
 def checks(out: Path) -> tuple[dict, list[tuple[str, str, bool]]]:
@@ -39,7 +38,7 @@ def checks(out: Path) -> tuple[dict, list[tuple[str, str, bool]]]:
         missed = [item[key] for item in breaking if not re.search(item[key], plan[item["package"]]["code_changes"])]
         found = len(breaking) - len(missed)
         text = f"{found}/{len(breaking)}" + (f", missed {'; '.join(missed)}" if missed else "")
-        return text, found >= BREAKING_TARGET * len(breaking)
+        return text, found == len(breaking)
 
     minutes = data["stats"]["seconds"] / 60
     results = [

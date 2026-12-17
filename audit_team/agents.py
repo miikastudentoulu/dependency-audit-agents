@@ -114,7 +114,7 @@ def build_team() -> LlmAgent:
         description="Plans the audit, delegates to the specialists and decides what to do with every package.",
         instruction=prompts.LEAD,
         model=model,
-        tools=[tools.read_requirements, tools.set_decision, tools.save_report],
+        tools=[tools.read_requirements, tools.set_decision, tools.read_plan, tools.save_report],
         sub_agents=team,
         generate_content_config=types.GenerateContentConfig(temperature=0.1),
         on_tool_error_callback=report_tool_error,

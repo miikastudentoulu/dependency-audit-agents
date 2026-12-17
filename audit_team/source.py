@@ -185,6 +185,21 @@ class PackageSource:
             if isinstance(method.body[-1], ast.Raise) and "NotImplementedError" in ast.dump(method.body[-1]) and len(method.body) <= 2
         }
 
+    def read_only_in_init(self, name: str) -> str | None:
+        def reads(tree) -> list:
+            return [n for n in ast.walk(tree) if isinstance(n, ast.Attribute) and n.attr == name and isinstance(n.ctx, ast.Load)]
+
+        total, in_init, line = 0, 0, None
+        for tree in self.trees.values():
+            total += len(reads(tree))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.FunctionDef) and node.name == "__init__":
+                    for statement in _statements(node.body):
+                        if not hasattr(statement, "body") and reads(statement):
+                            in_init += len(reads(statement))
+                            line = ast.unparse(statement)
+        return line if total and total == in_init else None
+
     def note(self, name: str) -> str | None:
         word = re.compile(rf"\b{re.escape(name)}\b")
         notes = []
@@ -204,12 +219,19 @@ class PackageSource:
             for owner, name, node in _definitions(tree):
                 if text.lower() in name.lower():
                     rank = (name != text, name.lower() != text.lower(), name.startswith("_"), len(name), bool(owner))
-                    found.append((rank, module, node.lineno, owner, node))
+                    found.append((rank, module, node.lineno, owner, name, node))
         found.sort(key=lambda item: item[:3])
         return [
-            {"where": f"{self.paths[module]}:{line}", **({"class": owner} if owner else {}), "code": _compact(node)}
-            for _, module, line, owner, node in found[:limit]
+            {
+                "where": f"{self.paths[module]}:{line}",
+                **({"class": owner} if owner else {"import": f"from {module} import {name}"}),
+                "code": _compact(node),
+            }
+            for _, module, line, owner, name, node in found[:limit]
         ]
+
+    def defined_in(self, name: str) -> list[str]:
+        return [module for module in self.trees if getattr(self.names(module)[0].get(name), "name", "") == name]
 
 
 def _definitions(tree):

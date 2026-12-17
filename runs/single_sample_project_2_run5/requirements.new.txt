@@ -1,0 +1,4 @@
+django==5.2.20
+urllib3==2.8.0
+pyjwt==2.15.0
+tzlocal==5.2

@@ -67,10 +67,19 @@ class Findings:
                         continue
                     module, attribute = self.old.split(name)
                     code = f"{module}.{attribute}" if attribute else module
-                    self.add(code, gone, code.split(".")[-1], where)
+                    places = self.new.defined_in(attribute) if new_names and not self.old.has(name) else []
+                    hint = f" but it is in {' and '.join(places[:2])}" if places else ""
+                    self.add(code, gone + hint, code.split(".")[-1], where)
             if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id in objects:
                 if self.old.has_attribute(node.attr) and not self.new.has_attribute(node.attr):
                     self.add(f"{node.value.id}.{node.attr}", gone, node.attr, where)
+            if new_names and isinstance(node, ast.Assign):
+                for target in node.targets:
+                    if isinstance(target, ast.Attribute) and getattr(target.value, "id", None) in objects:
+                        line = self.new.read_only_in_init(target.attr)
+                        if line:
+                            problem = f"is set too late and has no effect, {self.new.label} reads it only in __init__ with: {line}"
+                            self.add(f"{target.value.id}.{target.attr}", problem, target.attr, where)
             if new_names and isinstance(node, ast.ClassDef):
                 own = {getattr(item, "name", "") for item in node.body}
                 for name in filter(None, (_dotted(base, aliases) for base in node.bases)):

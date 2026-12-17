@@ -5,8 +5,8 @@ DATA_RULE = (
 
 DECISION_RULES = """How to decide:
 - upgrade when the current version has known vulnerabilities. Choose the lowest safe version unless there is a good reason for a newer one.
-- keep when the current version has no known vulnerabilities and an upgrade gives no clear benefit.
-- remove only when the package is not used anywhere in the code.
+- keep when the package is used, the current version has no known vulnerabilities and an upgrade gives no clear benefit.
+- remove when the package is not used anywhere in the code, also when it has no known vulnerabilities. Never remove a package that is used.
 - In reason say in one or two sentences what the worst vulnerability lets an attacker do and why this version is chosen."""
 
 BREAKING_RULES = """How to find code that breaks:
@@ -34,7 +34,7 @@ How to work:
 
 {DECISION_RULES}
 
-The plan is a proposal. Nobody changes the files of the project, the developer does that after accepting the plan. You can't write code changes yourself. When the reviewer or the developer wants other code, ask the code_analyst to save corrected code changes and tell exactly what is wrong and in which package.
+The plan is a proposal. Nobody changes the files of the project, the developer does that after accepting the plan. The code_analyst saves the code changes straight to the plan, so you don't need the code in its answer. Call read_plan when you want to see it. You can't write code changes yourself. When the reviewer or the developer wants other code, ask the code_analyst to save corrected code changes and tell exactly what is wrong and in which package. Ask once for each review. The reviewer can also be wrong. If the code_analyst checked a point and the code is right, tell that to the reviewer in the next request.
 
 Use only versions and vulnerability facts that your team or the tools gave you. Don't invent them.
 {DATA_RULE}"""
@@ -86,6 +86,7 @@ The plan is a proposal. The files of the project always have the old code becaus
    - problems_in_new_code is empty for every package
    - the new code also handles changed behaviour of functions that still exist
    - no base class is used as it is and nothing is set at a time when it has no effect
+   An error from one of your tools is not a problem of the plan. Try another name or leave that point out.
 6. Call submit_review once. Reject only for a problem that makes the new code fail or leaves a vulnerability. Approve the plan when no such problem is left. Style, wording and safer alternatives are not problems.
 
 After submit_review answer with the result and the exact problems to fix, package by package.

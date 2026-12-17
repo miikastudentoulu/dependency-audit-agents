@@ -1,0 +1,182 @@
+{
+  "project": "sample_project_2",
+  "python": "3.12",
+  "system": "single",
+  "models": {
+    "main": "jwwqblcgkizlhxjjbkcp",
+    "reviewer": null
+  },
+  "approved_by_reviewer": false,
+  "reviews": 0,
+  "review_notes": "The reviewer gave no result.",
+  "accepted_by_user": true,
+  "summary": "Upgraded Django, urllib3, and pyjwt to their lowest safe versions to resolve multiple high-severity vulnerabilities, including SQL injection and directory traversal. Adjusted the code to accommodate API changes: updated translation and routing functions in Django, changed the retry method whitelist in urllib3, and updated the JWT encoding and decoding logic in pyjwt. Removed the unused colorama package and kept tzlocal as it is safe and used.",
+  "not_audited": [],
+  "packages": {
+    "django": {
+      "current_version": "3.2.0",
+      "action": "upgrade",
+      "target_version": "5.2.20",
+      "reason": "Vulnerabilities allow directory traversal and SQL injection. Upgraded to lowest safe version 5.2.20.",
+      "code_changes": "forms.py:2: from django.utils.translation import gettext_lazy as _\nurls.py:1: from django.urls import re_path\nurls.py:13: urlpatterns = [re_path(r\"^status/$\", status)]",
+      "changes": [
+        {
+          "place": "forms.py:2",
+          "old_code": "from django.utils.translation import ugettext_lazy as _",
+          "new_code": "from django.utils.translation import gettext_lazy as _"
+        },
+        {
+          "place": "urls.py:1",
+          "old_code": "from django.conf.urls import url",
+          "new_code": "from django.urls import re_path"
+        },
+        {
+          "place": "urls.py:13",
+          "old_code": "urlpatterns = [url(r\"^status/$\", status)]",
+          "new_code": "urlpatterns = [re_path(r\"^status/$\", status)]"
+        }
+      ],
+      "vulnerabilities_now": 44,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2021-32052",
+        "CVE-2021-33203",
+        "CVE-2021-35042",
+        "CVE-2021-31542",
+        "CVE-2021-45116",
+        "CVE-2021-44420",
+        "CVE-2021-33571",
+        "CVE-2021-45452",
+        "CVE-2021-45115",
+        "CVE-2022-23833",
+        "CVE-2022-22818",
+        "CVE-2022-28346",
+        "CVE-2022-28347",
+        "CVE-2022-34265",
+        "CVE-2022-36359",
+        "CVE-2022-41323",
+        "CVE-2023-23969",
+        "CVE-2023-24580",
+        "CVE-2023-31047",
+        "CVE-2023-36053",
+        "CVE-2023-46695",
+        "CVE-2023-41164",
+        "CVE-2023-43665",
+        "CVE-2024-24680",
+        "CVE-2024-27351",
+        "CVE-2024-45231",
+        "CVE-2025-48432",
+        "CVE-2025-57833",
+        "CVE-2025-64458",
+        "CVE-2025-64459",
+        "CVE-2026-15830",
+        "CVE-2026-15307",
+        "CVE-2026-48587",
+        "CVE-2026-6873",
+        "CVE-2026-8404",
+        "CVE-2026-48588",
+        "CVE-2026-53877",
+        "CVE-2026-53878",
+        "CVE-2026-77050",
+        "CVE-2026-87975",
+        "CVE-2026-114582",
+        "CVE-2026-113593",
+        "CVE-2026-84429",
+        "CVE-2026-87890"
+      ]
+    },
+    "urllib3": {
+      "current_version": "1.26.5",
+      "action": "upgrade",
+      "target_version": "2.8.0",
+      "reason": "Vulnerabilities allow proxy authorization leaks and redirect issues. Upgraded to lowest safe version 2.8.0.",
+      "code_changes": "links.py:4: RETRIES = Retry(total=3, backoff_factor=0.5, allowed_methods=[\"GET\", \"HEAD\"])",
+      "changes": [
+        {
+          "place": "links.py:4",
+          "old_code": "RETRIES = Retry(total=3, backoff_factor=0.5, method_whitelist=[\"GET\", \"HEAD\"])",
+          "new_code": "RETRIES = Retry(total=3, backoff_factor=0.5, allowed_methods=[\"GET\", \"HEAD\"])"
+        }
+      ],
+      "vulnerabilities_now": 10,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2024-37891",
+        "CVE-2023-43804",
+        "CVE-2023-45803",
+        "CVE-2025-50181",
+        "CVE-2025-66418",
+        "CVE-2025-66471",
+        "CVE-2026-21441",
+        "CVE-2026-44431",
+        "CVE-2026-97687",
+        "CVE-2026-97689"
+      ]
+    },
+    "pyjwt": {
+      "current_version": "1.7.1",
+      "action": "upgrade",
+      "target_version": "2.15.0",
+      "reason": "Vulnerabilities allow critical header bypass and weak encryption. Upgraded to lowest safe version 2.15.0.",
+      "code_changes": "tokens.py:10: return jwt.encode({\"user\": user, \"exp\": expires}, os.environ[\"TOKEN_KEY\"], algorithm=\"HS256\")\ntokens.py:14: return jwt.decode(token, os.environ[\"TOKEN_KEY\"], algorithms=[\"HS256\"])[\"user\"]",
+      "changes": [
+        {
+          "place": "tokens.py:10",
+          "old_code": "return jwt.encode({\"user\": user, \"exp\": expires}, os.environ[\"TOKEN_KEY\"], algorithm=\"HS256\").decode(\"utf-8\")",
+          "new_code": "return jwt.encode({\"user\": user, \"exp\": expires}, os.environ[\"TOKEN_KEY\"], algorithm=\"HS256\")"
+        },
+        {
+          "place": "tokens.py:14",
+          "old_code": "return jwt.decode(token, os.environ[\"TOKEN_KEY\"])[\"user\"]",
+          "new_code": "return jwt.decode(token, os.environ[\"TOKEN_KEY\"], algorithms=[\"HS256\"])[\"user\"]"
+        }
+      ],
+      "vulnerabilities_now": 12,
+      "vulnerabilities_after": 0,
+      "advisories": [
+        "CVE-2022-29217",
+        "CVE-2026-32597",
+        "CVE-2025-45768",
+        "CVE-2026-48526",
+        "CVE-2026-48522",
+        "CVE-2026-48524",
+        "CVE-2026-101917",
+        "CVE-2026-102269",
+        "CVE-2026-102267",
+        "CVE-2026-102268",
+        "CVE-2026-102270",
+        "GHSA-pxh4-856f-4h89"
+      ]
+    },
+    "tzlocal": {
+      "current_version": "5.2",
+      "action": "keep",
+      "target_version": "5.2",
+      "reason": "No known vulnerabilities and the package is used in tokens.py.",
+      "code_changes": "none",
+      "changes": [],
+      "vulnerabilities_now": 0,
+      "vulnerabilities_after": 0,
+      "advisories": []
+    },
+    "colorama": {
+      "current_version": "0.4.6",
+      "action": "remove",
+      "target_version": "",
+      "reason": "Not used anywhere in the code.",
+      "code_changes": "none",
+      "changes": [],
+      "vulnerabilities_now": 0,
+      "vulnerabilities_after": 0,
+      "advisories": []
+    }
+  },
+  "stats": {
+    "seconds": 76,
+    "model_calls": 10,
+    "tool_calls": 28,
+    "tool_errors": 2,
+    "tokens_in": 70749,
+    "tokens_out": 1266
+  }
+}

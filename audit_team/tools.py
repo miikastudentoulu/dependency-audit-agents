@@ -17,7 +17,7 @@ MAX_MATCHES = 40
 MAX_LINES = 300
 MAX_REVIEWS = 3
 MAX_DEFINITIONS = 4
-MAX_LOOKUP_ROUNDS = 6
+MAX_LOOKUPS = 20
 MAX_REFUSALS = 2
 
 
@@ -75,15 +75,22 @@ def _planned_version(state, item: str) -> tuple[str, str]:
     return name, pypi.lowest_safe_version(name, current, state["python"]) or current
 
 
-def _readable_version(state, item: str) -> tuple[str, str]:
-    name = canonicalize_name(item.partition("==")[0].strip(), validate=True)
-    if name in state["pins"]:
-        return _planned_version(state, item)
+def _readable_version(state, item: str) -> tuple[str, str, str]:
+    text, _, version = item.strip().partition("==")
+    root = re.split(r"[./]", text)[0]
+    for pinned, current in state["pins"].items():
+        if pinned == canonicalize_name(text) or root in package_source(pinned, current).roots:
+            return *_planned_version(state, f"{pinned}=={version}" if version else pinned), ""
+    name = canonicalize_name(root, validate=True)
     for pinned in state["pins"]:
         for line in pypi.release_info(*_planned_version(state, pinned))["info"]["requires_dist"] or []:
             if canonicalize_name(Requirement(line).name) == name:
-                return name, str(pypi.stable_versions(name, state["python"])[-1])
-    raise ValueError(f"{name} is not pinned in the project and no pinned package needs it")
+                newest = str(pypi.stable_versions(name, state["python"])[-1])
+                return name, newest, f"{name} is installed together with {pinned}, so the code can import it"
+    raise ValueError(
+        f"This tool can't read {name}. That does not mean that the code is wrong. "
+        f"Use one of these package names: {', '.join(state['pins'])}"
+    )
 
 
 def _refuse(state, key: str) -> bool:
@@ -219,15 +226,16 @@ def look_up_api(package: str, text: str, tool_context: ToolContext) -> dict:
         text: Only a name or a part of it, for example "JSONEncoder" or "filter".
     """
     state, key = tool_context.state, f"lookups:{tool_context.agent_name}"
-    if state.get(key, 0) >= MAX_LOOKUP_ROUNDS:
+    if state.get(key, 0) >= MAX_LOOKUPS:
         return {"error": "No lookups are left. Decide with what you know now."}
     state[key] = state.get(key, 0) + 1
-    name, version = _readable_version(state, package)
+    name, version, info = _readable_version(state, package)
     words = [w for w in re.findall(r"[A-Za-z_]\w*", text.split("(")[0]) if w not in ("def", "class", "self", "import")]
     if not words:
         return {"error": "text has no name to look up"}
     found = package_source(name, version).definitions(words[-1], MAX_DEFINITIONS)
-    return {"package": f"{name}=={version}", "found": found or f"nothing has {words[-1]} in its name"}
+    result = {"package": f"{name}=={version}", "found": found or f"nothing has {words[-1]} in its name"}
+    return {**result, "info": info} if info else result
 
 
 def save_code_changes(package: str, changes: list[str], tool_context: ToolContext) -> dict:

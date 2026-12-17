@@ -117,7 +117,7 @@ def check_changes(root: str, name: str, old: str, new: str, changes: list[dict])
                 node.lineno = origin[node.lineno - 1]
         findings.check_file(path, tree, new_names=True)
     for item in findings.items.values():
-        note = None if "base class" in item["problem"] else findings.old.note(item["word"])
+        note = None if "base class" in item["problem"] or "too late" in item["problem"] else findings.old.note(item["word"])
         hint = f". Note from the old version: {note}" if note else ""
         problems.append(f"{', '.join(item['where'])}: {item['code']} {item['problem']}{hint}")
     return problems

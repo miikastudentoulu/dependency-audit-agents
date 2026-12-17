@@ -54,7 +54,7 @@ python benchmark.py
 python evaluate.py runs/*
 ```
 
-`benchmark.py` runs the team and a single agent five times on both sample projects and compares them. It takes over an hour and continues from where it stopped when it is started again. The results are in the `runs` folder. The folders called first_version are from the version before the agents could read the package source.
+`benchmark.py` runs the team and a single agent five times on both sample projects and compares them. It takes over an hour and continues from where it stopped when it is started again. The results are in the `runs` folder. The folders called first_version are from the version before the agents could read the package source. The folders called second_version are from the version before the check could see settings that are made too late.
 
 ## AI use
 
